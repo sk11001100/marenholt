@@ -1,0 +1,334 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #f7f6f2;
+  --color-ink: #11110e;
+  --color-tannin: #12110e;
+  --color-bone: #eae9e3;
+  --color-moss: #2c3a33;
+  --color-mark: #e8421b;
+  --font-sans: var(--font-archivo), system-ui, sans-serif;
+  --font-display: var(--font-sans);
+  --font-serif: var(--font-sans);
+  --ease-tide: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* The page's colours are registered so the browser can fade between one wood and the next. */
+@property --surface {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #f7f6f2;
+}
+@property --on-surface {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #11110e;
+}
+
+html {
+  --surface: var(--color-paper);
+  --on-surface: var(--color-ink);
+  background: var(--surface);
+  color: var(--on-surface);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  transition:
+    --surface 1.1s var(--ease-tide),
+    --on-surface 1.1s var(--ease-tide);
+}
+html[data-surface="walnut"] {
+  --surface: #3a2a21;
+  --on-surface: var(--color-paper);
+}
+html[data-surface="smoked"] {
+  --surface: #26221c;
+  --on-surface: var(--color-paper);
+}
+html[data-surface="bog"] {
+  --surface: #151310;
+  --on-surface: var(--color-paper);
+}
+html[data-surface="elm"] {
+  --surface: #6a4c36;
+  --on-surface: var(--color-paper);
+}
+html[data-surface="oak"] {
+  --surface: #c0a27a;
+  --on-surface: var(--color-ink);
+}
+html[data-surface="ash"] {
+  --surface: #dfd3bb;
+  --on-surface: var(--color-ink);
+}
+html[data-surface="mark"] {
+  --surface: var(--color-mark);
+  --on-surface: var(--color-ink);
+}
+
+.font-display {
+  font-weight: 500;
+  font-variation-settings: "wdth" 104;
+  letter-spacing: -0.045em;
+}
+.font-serif {
+  font-weight: 500;
+  letter-spacing: -0.025em;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+::selection {
+  background: var(--color-mark);
+  color: var(--color-paper);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-mark);
+  outline-offset: 3px;
+}
+
+/* Scroll reveals. Hidden only once scripts are known to run, so content is never lost without them. */
+.js [data-reveal="lift"] {
+  opacity: 0;
+  transform: translateY(26px);
+  transition:
+    opacity 1s var(--ease-tide) var(--delay, 0ms),
+    transform 1.2s var(--ease-tide) var(--delay, 0ms);
+}
+.js [data-reveal="lift"].is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* The clip sits on the child: a fully clipped element would never register as entering the window. */
+.js [data-reveal="image"] > * {
+  clip-path: inset(100% 0 0 0);
+  transition: clip-path 1.5s var(--ease-tide) var(--delay, 0ms);
+}
+.js [data-reveal="image"] > * > * {
+  transform: scale(1.14);
+  transition: transform 1.9s var(--ease-tide) var(--delay, 0ms);
+}
+.js [data-reveal="image"].is-in > * {
+  clip-path: inset(0 0 0 0);
+}
+.js [data-reveal="image"].is-in > * > * {
+  transform: none;
+}
+
+.js [data-reveal="rule"] {
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 1.6s var(--ease-tide) var(--delay, 0ms);
+}
+.js [data-reveal="rule"].is-in {
+  transform: none;
+}
+
+.word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+.word > span {
+  display: inline-block;
+}
+.js [data-reveal="words"] .word > span {
+  transform: translateY(112%);
+  transition: transform 1.25s var(--ease-tide);
+  transition-delay: calc(var(--delay, 0ms) + var(--i) * 70ms);
+}
+.js [data-reveal="words"].is-in .word > span {
+  transform: none;
+}
+
+/* The five worlds run sideways while the page scrolls. Without scripts or motion they simply stack. */
+.worlds-track {
+  display: flex;
+  flex-direction: column;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .js .worlds {
+    height: 350vh;
+  }
+  .js .worlds-view {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    overflow: clip;
+  }
+  .js .worlds-track {
+    flex-direction: row;
+    width: max-content;
+    will-change: transform;
+  }
+}
+
+/* Small furniture photographs moving in one line in the footer. */
+@media (prefers-reduced-motion: no-preference) {
+  .strip {
+    animation: strip 80s linear infinite;
+  }
+  .strip:hover,
+  .strip:focus-within {
+    animation-play-state: paused;
+  }
+  @keyframes strip {
+    to {
+      transform: translateX(calc(-50% - 2px));
+    }
+  }
+}
+
+/* Links whose underline grows from the left. */
+.link-grow {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0 1px;
+  transition: background-size 0.6s var(--ease-tide);
+  padding-bottom: 2px;
+}
+.link-grow:hover,
+a:hover > .link-grow {
+  background-size: 100% 1px;
+}
+
+/* Opening: the Crest is drawn stroke by stroke, then the two halves of the curtain part. */
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  color: var(--color-paper);
+  animation: intro-gone 0.01s linear 2.9s forwards;
+}
+.intro::before,
+.intro::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50.5%;
+  background: var(--color-tannin);
+  animation: 1.1s var(--ease-tide) 1.8s forwards;
+}
+.intro::before {
+  top: 0;
+  animation-name: curtain-up;
+}
+.intro::after {
+  bottom: 0;
+  animation-name: curtain-down;
+}
+.intro-mark {
+  position: relative;
+  z-index: 1;
+  width: min(30vw, 190px);
+  animation: intro-mark-out 0.55s ease-in 1.55s forwards;
+}
+.intro-mark path[data-draw] {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw 1.15s cubic-bezier(0.65, 0, 0.35, 1) var(--draw-delay) forwards;
+}
+.intro-skip .intro {
+  display: none;
+}
+/* Titles wait for the opening animation only while it is actually playing. */
+.intro-skip [data-reveal="words"] {
+  --delay: 0ms !important;
+}
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes intro-mark-out {
+  to {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+@keyframes curtain-up {
+  to {
+    transform: translateY(-101%);
+  }
+}
+@keyframes curtain-down {
+  to {
+    transform: translateY(101%);
+  }
+}
+@keyframes intro-gone {
+  to {
+    visibility: hidden;
+  }
+}
+
+/* Full-screen menu */
+.menu-link {
+  transform: translateY(110%);
+  transition: transform 0.9s var(--ease-tide);
+  transition-delay: calc(var(--i) * 45ms);
+}
+[data-open="true"] .menu-link {
+  transform: none;
+}
+
+/* Page changes */
+::view-transition-old(.page) {
+  animation: page-out 0.32s ease-in both;
+}
+::view-transition-new(.page) {
+  animation: page-in 0.7s var(--ease-tide) both;
+}
+::view-transition-group(.morph) {
+  animation-duration: 0.75s;
+  animation-timing-function: var(--ease-tide);
+}
+@keyframes page-out {
+  to {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+  .intro {
+    display: none;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
